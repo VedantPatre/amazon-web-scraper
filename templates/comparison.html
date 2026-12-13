@@ -1,0 +1,68 @@
+﻿{% extends "base.html" %}
+{% block title %}Compare Products — Amazon Web Scraper{% endblock %}
+
+{% block content %}
+<div class="container" style="padding:3rem 1.25rem;">
+  <h1 style="font-size:1.75rem; font-weight:800; margin-bottom:0.5rem;">Product Comparison</h1>
+  <p style="color:var(--text-secondary); margin-bottom:1.5rem;">Select 2 to 3 saved products to compare side-by-side.</p>
+
+  <form method="GET" action="{{ url_for('comparison') }}" class="stat-card" style="margin-bottom:2rem;">
+    <div style="display:flex; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      {% for p in all_products %}
+        <label style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.9rem; cursor:pointer;">
+          <input type="checkbox" name="ids" value="{{ p.id }}" {% if p.id in selected_ids %}checked{% endif %} />
+          {{ p.product_name[:35] }}{% if p.product_name|length > 35 %}...{% endif %}
+        </label>
+      {% endfor %}
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Compare Selected (Max 3)</button>
+  </form>
+
+  {% if selected_products %}
+  <div style="overflow-x:auto;">
+    <table style="width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);">
+      <thead>
+        <tr style="border-bottom:1px solid var(--border); background:var(--bg);">
+          <th style="padding:1rem; text-align:left;">Attribute</th>
+          {% for p in selected_products %}
+            <th style="padding:1rem; text-align:left;">{{ p.product_name[:40] }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:1rem; font-weight:600;">Image</td>
+          {% for p in selected_products %}
+            <td style="padding:1rem;"><img src="{{ p.product_image }}" alt="" style="height:80px; object-fit:contain;" /></td>
+          {% endfor %}
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:1rem; font-weight:600;">Price</td>
+          {% for p in selected_products %}
+            <td style="padding:1rem; font-weight:700; color:var(--accent-primary);">&#8377;{{ "{:,.0f}".format(p.product_price) }}</td>
+          {% endfor %}
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:1rem; font-weight:600;">Rating</td>
+          {% for p in selected_products %}
+            <td style="padding:1rem;">{{ p.product_rating }} &#9733;</td>
+          {% endfor %}
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:1rem; font-weight:600;">Reviews</td>
+          {% for p in selected_products %}
+            <td style="padding:1rem;">{{ p.review_count }}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td style="padding:1rem; font-weight:600;">Availability</td>
+          {% for p in selected_products %}
+            <td style="padding:1rem;"><span class="badge badge-success">{{ p.availability }}</span></td>
+          {% endfor %}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

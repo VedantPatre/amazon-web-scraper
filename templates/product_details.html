@@ -1,0 +1,76 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ product.product_name }} — Details{% endblock %}
+
+{% block content %}
+<div class="container" style="padding:3rem 1.25rem;">
+  <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm" style="margin-bottom:1.5rem;">&larr; Back to Dashboard</a>
+
+  <div class="grid-3" style="grid-template-columns: 1fr 1.4fr; gap:2rem; align-items:start;">
+    <div class="stat-card" style="text-align:center;">
+      <img src="{{ product.product_image }}" alt="{{ product.product_name }}" style="max-height:320px; margin:0 auto; object-fit:contain;" />
+    </div>
+
+    <div class="stat-card">
+      <div style="display:flex; gap:0.5rem; margin-bottom:0.75rem;">
+        <span class="badge badge-accent">{{ product.source_mode }}</span>
+        <span class="badge badge-success">{{ product.availability }}</span>
+      </div>
+      <h1 style="font-size:1.5rem; font-weight:800; margin-bottom:0.75rem;">{{ product.product_name }}</h1>
+      <div style="font-size:2rem; font-weight:800; color:var(--accent-primary); margin-bottom:0.75rem;">
+        &#8377;{{ "{:,.2f}".format(product.product_price) }}
+      </div>
+      <p style="color:var(--text-secondary); margin-bottom:1rem;">
+        Rating: <strong>{{ product.product_rating }} &#9733;</strong> &bull; Reviews: <strong>{{ product.review_count }}</strong> &bull; Added: <strong>{{ product.date_added }}</strong>
+      </p>
+      <a href="{{ product.product_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="margin-bottom:1.5rem;">View on Amazon India &rarr;</a>
+
+      {% if session.get('user_id') %}
+      <form action="{{ url_for('update_product', product_id=product.id) }}" method="POST" style="border-top:1px solid var(--border); padding-top:1.25rem; display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+        <input type="number" step="0.01" name="product_price" value="{{ product.product_price }}" class="form-control" style="width:150px;" required />
+        <select name="availability" class="form-control" style="width:160px;">
+          <option value="In Stock" {% if product.availability == 'In Stock' %}selected{% endif %}>In Stock</option>
+          <option value="Limited Stock" {% if product.availability == 'Limited Stock' %}selected{% endif %}>Limited Stock</option>
+          <option value="Out of Stock" {% if product.availability == 'Out of Stock' %}selected{% endif %}>Out of Stock</option>
+        </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Update Price</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Price History Chart -->
+  <div class="stat-card" style="margin-top:2rem;">
+    <h2 style="font-size:1.25rem; font-weight:700; margin-bottom:1rem;">Price History</h2>
+    <canvas id="priceHistoryChart" height="90"></canvas>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const historyData = {{ history | tojson }};
+  const ctx = document.getElementById('priceHistoryChart');
+  if (ctx && historyData.length) {
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: historyData.map(h => h.recorded_at),
+        datasets: [{
+          label: 'Price (INR)',
+          data: historyData.map(h => h.price),
+          borderColor: '#6366F1',
+          backgroundColor: 'rgba(99, 102, 241, 0.1)',
+          tension: 0.3,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: true } },
+        scales: { y: { beginAtZero: false } }
+      }
+    });
+  }
+</script>
+{% endblock %}

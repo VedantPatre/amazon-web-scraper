@@ -1,0 +1,93 @@
+﻿{% extends "base.html" %}
+{% block title %}Amazon Web Scraper — Discover Products Smarter{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <img src="{{ url_for('static', filename='images/hero-wave.svg') }}" alt="" class="hero-bg-svg" />
+  <div class="container">
+    <div class="hero-content reveal">
+      <div class="hero-pill">Amazon India (amazon.in) &bull; PA-API &amp; Demo Mode</div>
+      <h1>Discover Products Smarter.</h1>
+      <p>Explore product information, organize your findings, and make smarter product comparisons.</p>
+
+      <form action="{{ url_for('process_product') }}" method="POST" class="hero-search-form">
+        <input type="text" name="product_url" placeholder="Paste an Amazon India (amazon.in) product URL or ASIN..." required />
+        <button type="submit" class="btn btn-primary magnetic">Search</button>
+      </form>
+
+      <div class="hero-cta-row">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary magnetic">Explore Dashboard</a>
+        <a href="{{ url_for('comparison') }}" class="btn btn-secondary magnetic">Compare Products</a>
+      </div>
+    </div>
+
+    <!-- Floating 3D Product Cards -->
+    <div class="hero-floating-grid">
+      {% for item in featured_products[:3] %}
+      <div class="card-3d reveal" data-tilt>
+        <div class="card-3d-img-wrap">
+          <img src="{{ item.product_image }}" alt="{{ item.product_name }}" loading="lazy" />
+        </div>
+        <span class="badge badge-accent">{{ item.source_mode }}</span>
+        <h3 style="font-size:1rem; margin:0.6rem 0 0.35rem; line-height:1.35;">{{ item.product_name[:52] }}{% if item.product_name|length > 52 %}...{% endif %}</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.5rem;">
+          <strong style="font-size:1.1rem; color:var(--accent-primary);">&#8377;{{ "{:,.0f}".format(item.product_price) }}</strong>
+          <span style="font-size:0.85rem; color:var(--text-secondary);">&#9733; {{ item.product_rating }} ({{ item.review_count }})</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<img src="{{ url_for('static', filename='images/section-divider.svg') }}" alt="" style="width:100%; display:block;" />
+
+<section class="section section-white">
+  <div class="container">
+    <div class="section-header reveal">
+      <h2>Built for Clarity &amp; Speed</h2>
+      <p>Everything you need to collect, track, compare, and export Amazon India product data.</p>
+    </div>
+    <div class="grid-3">
+      <div class="stat-card reveal">
+        <span class="badge badge-accent">PA-API + Demo</span>
+        <h3 style="margin:0.75rem 0 0.4rem; font-size:1.1rem;">Authorized &amp; Safe</h3>
+        <p style="color:var(--text-secondary); font-size:0.925rem;">Uses Amazon Product Advertising API when configured, with a complete Local Demonstration Mode fallback.</p>
+      </div>
+      <div class="stat-card reveal">
+        <span class="badge badge-cyan">Price History</span>
+        <h3 style="margin:0.75rem 0 0.4rem; font-size:1.1rem;">Track Price Trends</h3>
+        <p style="color:var(--text-secondary); font-size:0.925rem;">Every price update is recorded in SQLite and visualized with interactive Chart.js timelines.</p>
+      </div>
+      <div class="stat-card reveal">
+        <span class="badge badge-success">CSV &amp; Excel</span>
+        <h3 style="margin:0.75rem 0 0.4rem; font-size:1.1rem;">Instant Exports</h3>
+        <p style="color:var(--text-secondary); font-size:0.925rem;">Export either all saved products or your currently filtered search results to CSV or Excel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid-4">
+      <div class="stat-card reveal">
+        <div class="stat-label">Tracked Products</div>
+        <div class="stat-value">{{ stats.total_products }}</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-label">Average Price</div>
+        <div class="stat-value">&#8377;{{ "{:,.0f}".format(stats.avg_price) }}</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-label">Average Rating</div>
+        <div class="stat-value">{{ stats.avg_rating }} &#9733;</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-label">Supported Region</div>
+        <div class="stat-value">India (.in)</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

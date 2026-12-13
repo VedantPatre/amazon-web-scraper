@@ -1,0 +1,108 @@
+﻿{% extends "base.html" %}
+{% block title %}Dashboard — Amazon Web Scraper{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  <aside class="sidebar" id="dashboardSidebar">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+      <span class="sidebar-text" style="font-weight:700; font-size:0.9rem; color:var(--text-secondary);">WORKSPACE</span>
+      <button id="sidebarToggle" class="btn btn-secondary btn-sm" title="Toggle Sidebar">&#9776;</button>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="{{ url_for('dashboard') }}" class="active"><span>&#128202;</span><span class="sidebar-text">Dashboard</span></a></li>
+      <li><a href="{{ url_for('saved_products') }}"><span>&#128230;</span><span class="sidebar-text">Saved Products</span></a></li>
+      <li><a href="{{ url_for('comparison') }}"><span>&#9878;</span><span class="sidebar-text">Compare (2-3)</span></a></li>
+      <li><a href="{{ url_for('export_data', fmt='csv', scope='all') }}"><span>&#128196;</span><span class="sidebar-text">Export All CSV</span></a></li>
+      <li><a href="{{ url_for('export_data', fmt='xlsx', scope='all') }}"><span>&#128200;</span><span class="sidebar-text">Export All Excel</span></a></li>
+      <li><a href="{{ url_for('about') }}"><span>&#8505;</span><span class="sidebar-text">About Project</span></a></li>
+    </ul>
+  </aside>
+
+  <div class="dashboard-main">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.75rem;">
+      <div>
+        <h1 style="font-size:1.75rem; font-weight:800;">Product Dashboard</h1>
+        <p style="color:var(--text-secondary); font-size:0.925rem;">Manage, search, filter, and export your Amazon India products.</p>
+      </div>
+      <form action="{{ url_for('process_product') }}" method="POST" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <input type="text" name="product_url" class="form-control" style="width:280px;" placeholder="Add Amazon.in URL or ASIN..." required />
+        <button type="submit" class="btn btn-primary">+ Add Product</button>
+      </form>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid-4" style="margin-bottom:2rem;">
+      <div class="stat-card">
+        <div class="stat-label">Total Products</div>
+        <div class="stat-value">{{ stats.total_products }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Average Price</div>
+        <div class="stat-value">&#8377;{{ "{:,.0f}".format(stats.avg_price) }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Average Rating</div>
+        <div class="stat-value">{{ stats.avg_rating }} &#9733;</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Recently Added</div>
+        <div class="stat-value" style="font-size:1.1rem; margin-top:0.65rem;">
+          {{ products[0].product_name[:22] ~ '...' if products else 'None' }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Search, Filter, Sort & Filtered Export Toolbar -->
+    <form method="GET" action="{{ url_for('dashboard') }}" class="toolbar">
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control" style="flex:1; min-width:180px;" placeholder="Search products..." />
+      <select name="availability" class="form-control" style="width:auto;">
+        <option value="">All Availability</option>
+        <option value="In Stock" {% if filters.availability == 'In Stock' %}selected{% endif %}>In Stock</option>
+        <option value="Limited Stock" {% if filters.availability == 'Limited Stock' %}selected{% endif %}>Limited Stock</option>
+      </select>
+      <select name="sort" class="form-control" style="width:auto;">
+        <option value="date_desc" {% if filters.sort == 'date_desc' %}selected{% endif %}>Newest First</option>
+        <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+        <option value="rating_desc" {% if filters.sort == 'rating_desc' %}selected{% endif %}>Highest Rated</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm">Reset</a>
+      <a href="{{ url_for('export_data', fmt='csv', scope='filtered', q=filters.q, availability=filters.availability, sort=filters.sort) }}" class="btn btn-secondary btn-sm">Export Filtered CSV</a>
+      <a href="{{ url_for('export_data', fmt='xlsx', scope='filtered', q=filters.q, availability=filters.availability, sort=filters.sort) }}" class="btn btn-secondary btn-sm">Export Filtered Excel</a>
+    </form>
+
+    <!-- Product Grid -->
+    {% if products %}
+      <div class="grid-3">
+        {% for p in products %}
+        <div class="card-3d reveal" data-tilt>
+          <div class="card-3d-img-wrap">
+            <img src="{{ p.product_image }}" alt="{{ p.product_name }}" loading="lazy" />
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <span class="badge badge-accent">{{ p.source_mode }}</span>
+            <span class="badge badge-success">{{ p.availability }}</span>
+          </div>
+          <h3 style="font-size:1rem; margin-bottom:0.5rem; line-height:1.35;">{{ p.product_name }}</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <strong style="font-size:1.15rem; color:var(--accent-primary);">&#8377;{{ "{:,.0f}".format(p.product_price) }}</strong>
+            <span style="font-size:0.85rem; color:var(--text-secondary);">&#9733; {{ p.product_rating }} ({{ p.review_count }})</span>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <a href="{{ url_for('product_details', product_id=p.id) }}" class="btn btn-primary btn-sm" style="flex:1;">Details</a>
+            <form action="{{ url_for('delete_product', product_id=p.id) }}" method="POST" onsubmit="return confirm('Delete this product?');">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="stat-card" style="text-align:center; padding:3rem;">
+        <p style="color:var(--text-secondary);">No products match your criteria. Try adding a product or resetting filters.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+﻿{% extends "base.html" %}
+{% block title %}Saved Products — Amazon Web Scraper{% endblock %}
+
+{% block content %}
+<div class="container" style="padding:3rem 1.25rem;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:2rem;">
+    <div>
+      <h1 style="font-size:1.75rem; font-weight:800;">Saved Products</h1>
+      <p style="color:var(--text-secondary);">All Amazon India products stored in SQLite.</p>
+    </div>
+    <div style="display:flex; gap:0.5rem;">
+      <a href="{{ url_for('export_data', fmt='csv', scope='all') }}" class="btn btn-secondary btn-sm">Export All CSV</a>
+      <a href="{{ url_for('export_data', fmt='xlsx', scope='all') }}" class="btn btn-primary btn-sm">Export All Excel</a>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    {% for p in products %}
+    <div class="card-3d reveal" data-tilt>
+      <div class="card-3d-img-wrap">
+        <img src="{{ p.product_image }}" alt="{{ p.product_name }}" loading="lazy" />
+      </div>
+      <span class="badge badge-accent">{{ p.source_mode }}</span>
+      <h3 style="font-size:1rem; margin:0.6rem 0 0.35rem;">{{ p.product_name }}</h3>
+      <p style="font-weight:700; color:var(--accent-primary); margin-bottom:0.75rem;">&#8377;{{ "{:,.0f}".format(p.product_price) }}</p>
+      <div style="display:flex; gap:0.5rem;">
+        <a href="{{ url_for('product_details', product_id=p.id) }}" class="btn btn-primary btn-sm" style="flex:1;">Details</a>
+        <form action="{{ url_for('delete_product', product_id=p.id) }}" method="POST">
+          <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

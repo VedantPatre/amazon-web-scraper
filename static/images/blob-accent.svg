@@ -1,0 +1,9 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="blobGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#blobGrad)" d="M431,326Q405,402,331,439Q257,476,181,434Q105,392,84,311Q63,230,113,157Q163,84,251,79Q339,74,398,139Q457,204,431,326Z"/>
+</svg>
